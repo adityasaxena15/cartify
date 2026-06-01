@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cartify</title>
+</head>
+<body>
+
+<h2>Add Product</h2>
+
+<input type="text" id="name" placeholder="Name"><br><br>
+<input type="text" id="price" placeholder="Price"><br><br>
+<input type="text" id="quantity" placeholder="Quantity"><br><br>
+
+<button onclick="addProduct()">Add Product</button>
+
+<hr>
+
+<h2>All Products</h2>
+<ul id="list"></ul>
+
+<script>
+
+    // LOAD PRODUCTS
+    function loadProducts() {
+        fetch("http://localhost:8080/products")
+            .then(res => res.json())
+            .then(data => {
+                let list = document.getElementById("list");
+                list.innerHTML = "";
+
+                data.forEach(p => {
+                    let li = document.createElement("li");
+                    li.innerHTML = p.name + " | " + p.price + " | " + p.quantity +
+                        ` <button onclick="deleteProduct(${p.id})">Delete</button>`;
+                    list.appendChild(li);
+                });
+            });
+    }
+
+    // ADD PRODUCT
+    function addProduct() {
+        let product = {
+            name: document.getElementById("name").value,
+            price: document.getElementById("price").value,
+            quantity: document.getElementById("quantity").value
+        };
+
+        fetch("http://localhost:8080/products", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(product)
+        })
+        .then(() => {
+            loadProducts();
+        });
+    }
+
+    // DELETE PRODUCT
+    function deleteProduct(id) {
+        fetch("http://localhost:8080/products/" + id, {
+            method: "DELETE"
+        })
+        .then(() => loadProducts());
+    }
+
+    // INITIAL LOAD
+    loadProducts();
+
+</script>
+
+</body>
+</html>
