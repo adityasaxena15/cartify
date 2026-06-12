@@ -48,6 +48,10 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/hello")
+    public String hello() {
+        return "Hello User";
+    }
     @PutMapping("/{id}")
     public Product updateProduct(@PathVariable Long id, @RequestBody Product p) {
         return serv.updateProduct(id, p);
